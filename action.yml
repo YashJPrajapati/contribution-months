@@ -1,0 +1,19 @@
+name: Contribution months
+description: Draws your GitHub contributions by month as a light and a dark SVG card, kept in your own repository.
+branding:
+  icon: bar-chart-2
+  color: blue
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: python3 "$GITHUB_ACTION_PATH/contribution_months.py"
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+    # Commits as GitHub's own bot, so updating the card never adds to the contributions it counts.
+    - shell: bash
+      run: |
+        git add assets/activity-light.svg assets/activity-dark.svg
+        git diff --cached --quiet && exit 0
+        git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Update contribution card"
+        git push
